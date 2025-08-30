@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>URL Shortener</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            background-color: whitesmoke;
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            color: #fff;
+        }
+
+        .container {
+            display: flex;
+            gap: 20px;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            background: rgba(0, 0, 0, 0.7);
+            background-image: url('https://mir-s3-cdn-cf.behance.net/project_modules/disp/212b34104893379.5f6cc87656bf0.gif');
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            width: 90%;
+            max-width: 900px;
+        }
+
+        .section {
+            flex: 1;
+            text-align: center;
+            padding: 15px;
+            background: rgba(255, 255, 255, 0.85);
+            border-radius: 6px;
+            color: black;
+        }
+
+        input {
+            width: 80%;
+            padding: 10px;
+            margin: 10px 0;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+        }
+
+        button {
+            padding: 10px 20px;
+            background-color: #007bff;
+            color: #fff;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background-color: #0056b3;
+        }
+
+        .result {
+            margin-top: 15px;
+            font-size: 1.1em;
+            word-break: break-word;
+        }
+
+        .result a {
+            color: #007bff;
+            text-decoration: none;
+        }
+
+        .result a:hover {
+            text-decoration: underline;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <!-- Left Panel (Shorten URL) -->
+    <div class="section">
+        <h2>Shorten URL</h2>
+        <input type="text" id="originalUrl" placeholder="Enter original URL" />
+        <button onclick="shortenUrl()">Shorten</button>
+        <div class="result" id="shortUrlResult"></div>
+    </div>
+
+    <!-- Right Panel (Get Original URL) -->
+    <div class="section">
+        <h2>Get Original URL</h2>
+        <input type="text" id="shortUrl" placeholder="Enter short URL" />
+        <button onclick="getOriginalUrl()">Retrieve</button>
+        <div class="result" id="originalUrlResult"></div>
+    </div>
+</div>
+
+<script>
+    const apiBaseUrl = "http://localhost:8080/api/v1";
+
+    async function shortenUrl() {
+        const originalUrl = document.getElementById("originalUrl").value;
+        if (!originalUrl) {
+            alert("Please enter a URL");
+            return;
+        }
+
+        const response = await fetch(`${apiBaseUrl}/shorten`, {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+            },
+            body: JSON.stringify({ originalUrl }),
+        });
+
+        if (response.ok) {
+            const data = await response.json();
+            const redirectUrl = `${apiBaseUrl}/redirect/${data.shortUrl}`;
+            document.getElementById("shortUrlResult").innerHTML =
+                `<strong>Short URL:</strong> <a href="${redirectUrl}" target="_blank">${data.shortUrl}</a>`;
+        } else {
+            alert("Failed to shorten URL");
+        }
+    }
+
+    async function getOriginalUrl() {
+        const shortUrl = document.getElementById("shortUrl").value;
+        if (!shortUrl) {
+            alert("Please enter a short URL");
+            return;
+        }
+
+        const response = await fetch(`${apiBaseUrl}/original?shortUrl=${encodeURIComponent(shortUrl)}`);
+        if (response.ok) {
+            const data = await response.text();
+            document.getElementById("originalUrlResult").innerHTML =
+                `<strong>Original URL:</strong> <a href="${data}" target="_blank">${data}</a>`;
+        } else {
+            alert("Failed to retrieve original URL");
+        }
+    }
+</script>
+</body>
+</html>
